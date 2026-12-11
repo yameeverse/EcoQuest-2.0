@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <span class="tag">CAMPUS CHAMPIONS</span>
+    <h1>🏆 EcoQuest Leaderboard</h1>
+    <p>Celebrate the students making a difference.</p>
+</section>
+
+<section class="section leaderboard-section">
+
+    {% if users %}
+
+    <div class="top-three">
+        {% for user in users[:3] %}
+        <div class="champion-card rank-{{ loop.index }}">
+
+            <div class="crown">
+                {% if loop.index == 1 %}
+                    👑
+                {% elif loop.index == 2 %}
+                    👑
+                {% else %}
+                    👑
+                {% endif %}
+            </div>
+
+            <div class="champion-rank">
+                {% if loop.index == 1 %}
+                    🥇 1st Place
+                {% elif loop.index == 2 %}
+                    🥈 2nd Place
+                {% else %}
+                    🥉 3rd Place
+                {% endif %}
+            </div>
+
+            <div class="profile-circle">👤</div>
+
+            <h3>{{ user['name'] }}</h3>
+
+            <div class="champion-stats">
+                <div>
+                    <span>🧴</span>
+                    <strong>{{ user['bottles'] }}</strong>
+                    <small>Bottles</small>
+                </div>
+
+                <div>
+                    <span>⭐</span>
+                    <strong>{{ user['points'] }}</strong>
+                    <small>Points</small>
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if users|length > 3 %}
+    <div class="ranking-list">
+        <h2>📋 Rankings</h2>
+        <p class="ranking-subtitle">Keep going! Every bottle makes a difference.</p>
+
+        {% for user in users[3:10] %}
+        <div class="ranking-item">
+
+            <div class="list-rank">{{ loop.index + 3 }}</div>
+
+            <div class="list-profile">👤</div>
+
+            <div class="list-student">
+                <strong>{{ user['name'] }}</strong>
+                <span>Rank #{{ loop.index + 3 }}</span>
+            </div>
+
+            <div class="list-stat">
+                <span>🧴</span>
+                <strong>{{ user['bottles'] }}</strong>
+                <small>Bottles</small>
+            </div>
+
+            <div class="list-stat points-stat">
+                <span>⭐</span>
+                <strong>{{ user['points'] }}</strong>
+                <small>Points</small>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-leaderboard">
+        <div>🌱</div>
+        <h2>No students yet</h2>
+        <p>Students will appear here when they join EcoQuest.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

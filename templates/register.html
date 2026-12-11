@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Register | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="form-section">
+    <div class="form-card">
+
+        <div class="form-icon">🌱</div>
+
+        <h1>Join EcoQuest</h1>
+        <p class="muted">
+            Create your student account and start making a difference.
+        </p>
+
+        <form method="POST">
+
+
+            <label for="student_id">Student ID</label>
+            <input
+                id="student_id"
+                name="student_id"
+                type="text"
+                placeholder="Enter your student ID"
+                value="{{ form_data.get('student_id', '') }}"
+                required
+            >
+
+            <label for="name">Full Name</label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Enter your full name"
+                value="{{ form_data.get('name', '') }}"
+                required
+            >
+
+            <label for="email">Email Address</label>
+            <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                value="{{ form_data.get('email', '') }}"
+                required
+            >
+
+            <label for="password">Password</label>
+            <div class="password-container">
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    placeholder="At least 8 characters"
+                    value="{{ form_data.get('password', '') }}"
+                    required
+                >
+                <button type="button" class="toggle-password"
+                        onclick="togglePassword('password', this)">👁</button>
+            </div>
+
+            <label for="confirm_password">Confirm Password</label>
+            <div class="password-container">
+                <input
+                    id="confirm_password"
+                    name="confirm_password"
+                    type="password"
+                    minlength="8"
+                    placeholder="Re-enter your password"
+                    value="{{ form_data.get('confirm_password', '') }}"
+                    required
+                >
+                <button type="button" class="toggle-password"
+                        onclick="togglePassword('confirm_password', this)">👁</button>
+            </div>
+            
+
+
+            <button class="button full-button" type="submit">
+                Create My Account →
+            </button>
+
+        </form>
+
+        <p class="form-bottom">
+            Already registered?
+            <a href="{{ url_for('login') }}">Log in here</a>.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

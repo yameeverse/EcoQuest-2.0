@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}Eco Quiz | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <span class="tag">🌍 LEARN • PLAY • PROTECT</span>
+    <h1>🧠 EcoQuiz Challenge</h1>
+    <p>Answer environmental questions, earn points, and become an EcoQuest champion!</p>
+</section>
+
+<section class="ecoquiz-container">
+
+```
+<div class="ecoquiz-stats">
+    <div class="ecoquiz-stat">
+        <span>🌱</span>
+        <div>
+            <small>Your Points</small>
+            <h3>{{ current_user_points|default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="ecoquiz-stat">
+        <span>📝</span>
+        <div>
+            <small>Questions</small>
+            <h3>{{ questions|length }}</h3>
+        </div>
+    </div>
+
+    <div class="ecoquiz-stat">
+        <span>⭐</span>
+        <div>
+            <small>Points Per Correct Answer</small>
+            <h3>+10</h3>
+        </div>
+    </div>
+</div>
+
+{% if questions %}
+<div class="ecoquiz-card">
+
+    <div class="ecoquiz-card-heading">
+        <span class="ecoquiz-label">♻️ ECO KNOWLEDGE</span>
+        <span id="question-counter">Question 1 of {{ questions|length }}</span>
+    </div>
+
+    <div class="ecoquiz-progress">
+        <div id="progress-bar"></div>
+    </div>
+
+    <form method="POST" id="ecoquiz-form">
+
+        {% for question in questions %}
+        {% set question_index = loop.index0 %}
+
+        <div class="ecoquiz-question {% if not loop.first %}hidden-question{% endif %}"
+             data-question="{{ question_index }}">
+
+            <h2>{{ question.question }}</h2>
+
+            {% if question.type is defined %}
+                <span class="ecoquiz-type">{{ question.type }}</span>
+            {% endif %}
+
+            <div class="ecoquiz-options">
+
+                {% for option in question.options %}
+                <label class="ecoquiz-option">
+                    <input
+                        type="radio"
+                        name="q{{ question_index }}"
+                        value="{{ loop.index0 }}"
+                        required
+                    >
+                    <span class="option-letter">
+                        {{ ['A', 'B', 'C', 'D'][loop.index0] if loop.index0 < 4 else loop.index }}
+                    </span>
+                    <span class="option-text">{{ option }}</span>
+                </label>
+                {% endfor %}
+
+            </div>
+
+            <div class="ecoquiz-navigation">
+                <span class="ecoquiz-reminder">💡 Choose the best answer!</span>
+
+                {% if not loop.last %}
+                <button type="button" class="button ecoquiz-next">
+                    Next Question →
+                </button>
+                {% else %}
+                <button type="submit" class="button ecoquiz-submit">
+                    Finish Quiz 🏆
+                </button>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </form>
+</div>
+
+{% else %}
+<div class="ecoquiz-card ecoquiz-empty">
+    <h2>🌱 No questions available yet!</h2>
+    <p>Please try again later.</p>
+</div>
+{% endif %}
+
+<div class="ecoquiz-tip">
+    <span>🌎</span>
+    <div>
+        <strong>Eco Tip</strong>
+        <p>Small actions, like properly sorting waste and reducing plastic use, can help protect our planet.</p>
+    </div>
+</div>
+```
+
+</section>
+
+<style>
+.ecoquiz-container {
+    max-width: 850px;
+    margin: 0 auto 40px;
+}
+
+.ecoquiz-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.ecoquiz-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e1e8df);
+    border-radius: 16px;
+}
+
+.ecoquiz-stat > span {
+    font-size: 27px;
+}
+
+.ecoquiz-stat small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted-text, #647067);
+}
+
+.ecoquiz-stat h3 {
+    margin: 5px 0 0;
+    font-size: 21px;
+}
+
+.ecoquiz-card {
+    padding: 28px;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e1e8df);
+    border-radius: 20px;
+}
+
+.ecoquiz-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.ecoquiz-label {
+    font-weight: bold;
+    color: var(--primary-color, #36804b);
+}
+
+.ecoquiz-progress {
+    width: 100%;
+    height: 8px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    background: #e8eee6;
+    border-radius: 20px;
+}
+
+#progress-bar {
+    width: 0;
+    height: 100%;
+    background: var(--primary-color, #36804b);
+    border-radius: 20px;
+    transition: width 0.25s ease;
+}
+
+.ecoquiz-question h2 {
+    margin: 0 0 24px;
+    font-size: clamp(20px, 3vw, 27px);
+    line-height: 1.4;
+}
+
+.ecoquiz-type {
+    display: inline-block;
+    margin: -10px 0 18px;
+    padding: 5px 10px;
+    background: #edf6e9;
+    color: #326d3b;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.ecoquiz-options {
+    display: grid;
+    gap: 12px;
+}
+
+.ecoquiz-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid var(--border-color, #dfe6dc);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.ecoquiz-option:hover {
+    border-color: var(--primary-color, #36804b);
+    background: #f5faf3;
+}
+
+.ecoquiz-option:has(input:checked) {
+    border-color: var(--primary-color, #36804b);
+    background: #edf6e9;
+}
+
+.ecoquiz-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color, #36804b);
+    flex-shrink: 0;
+}
+
+.option-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #edf1eb;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.option-text {
+    overflow-wrap: anywhere;
+}
+
+.ecoquiz-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 26px;
+}
+
+.ecoquiz-reminder {
+    font-size: 13px;
+    color: var(--muted-text, #647067);
+}
+
+.ecoquiz-next,
+.ecoquiz-submit {
+    border: none;
+    cursor: pointer;
+}
+
+.hidden-question {
+    display: none;
+}
+
+.ecoquiz-tip {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 20px;
+    padding: 18px;
+    background: #edf6e9;
+    border-radius: 14px;
+}
+
+.ecoquiz-tip > span {
+    font-size: 25px;
+}
+
+.ecoquiz-tip p {
+    margin: 5px 0 0;
+    line-height: 1.5;
+}
+
+.ecoquiz-empty {
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .ecoquiz-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .ecoquiz-stat {
+        padding: 13px 16px;
+    }
+
+    .ecoquiz-card {
+        padding: 18px;
+    }
+
+    .ecoquiz-navigation {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ecoquiz-next,
+    .ecoquiz-submit {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+(function () {
+    const form = document.getElementById("ecoquiz-form");
+
+    if (!form) return;
+
+    const questionCards = Array.from(
+        form.querySelectorAll(".ecoquiz-question")
+    );
+
+    const counter = document.getElementById("question-counter");
+    const progressBar = document.getElementById("progress-bar");
+
+    let currentIndex = 0;
+
+    function showQuestion(index) {
+        questionCards.forEach(function (card, i) {
+            card.classList.toggle("hidden-question", i !== index);
+        });
+
+        currentIndex = index;
+
+        counter.textContent =
+            "Question " + (index + 1) + " of " + questionCards.length;
+
+        progressBar.style.width =
+            ((index + 1) / questionCards.length * 100) + "%";
+
+        const heading = questionCards[index].querySelector("h2");
+
+        if (heading) {
+            heading.setAttribute("tabindex", "-1");
+            heading.focus({ preventScroll: true });
+        }
+    }
+
+    form.querySelectorAll(".ecoquiz-next").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const currentCard = questionCards[currentIndex];
+            const selected = currentCard.querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            if (!selected) {
+                alert("Please select an answer before continuing!");
+                return;
+            }
+
+            if (currentIndex < questionCards.length - 1) {
+                showQuestion(currentIndex + 1);
+            }
+        });
+    });
+
+    form.addEventListener("submit", function (event) {
+        const selected = questionCards[currentIndex].querySelector(
+            'input[type="radio"]:checked'
+        );
+
+        if (!selected) {
+            event.preventDefault();
+            alert("Please select an answer before finishing!");
+        }
+    });
+
+    if (questionCards.length > 0) {
+        showQuestion(0);
+    }
+})();
+</script>
+
+{% endblock %}

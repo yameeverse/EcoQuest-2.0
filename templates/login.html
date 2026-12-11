@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Login | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="form-section">
+    <div class="form-card">
+        <div class="form-icon">🌿</div>
+
+        <h1>Welcome Back!</h1>
+        <p class="muted">Log in to continue your EcoQuest journey.</p>
+
+        <form method="POST">
+            <label for="identifier">Student ID or Email</label>
+            <input
+                id="identifier"
+                name="identifier"
+                type="text"
+                placeholder="Enter your student ID or email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <div class="password-container">
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                    aria-label="Show password"
+                >👁</button>
+            </div>
+
+            <button class="button full-button" type="submit">
+                Log In →
+            </button>
+        </form>
+
+        <p class="form-bottom">
+            New to EcoQuest?
+            <a href="{{ url_for('register') }}">Create an account</a>.
+        </p>
+    </div>
+</section>
+
+{% endblock %}

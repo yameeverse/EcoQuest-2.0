@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Badges | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <span class="tag">YOUR ACHIEVEMENTS</span>
+    <h1>🎖️ EcoQuest Badges</h1>
+    <p>Every bottle brings you closer to your next milestone.</p>
+</section>
+
+<section class="section">
+<!-- BADGES TO OBTAIN -->
+<section class="badge-group">
+    <div class="badge-section-heading">
+        <div>
+            <span class="badges-eyebrow">YOUR NEXT GOALS</span>
+            <h2>🔒 Badges to Obtain</h2>
+            <p>Keep recycling and earning points to unlock these achievements!</p>
+        </div>
+    </div>
+
+    <div class="badge-grid">
+        {% for badge in badges if not badge['earned'] %}
+        <article class="achievement-card is-locked badge-{{ badge['color'] }}">
+            <div class="achievement-card-top">
+                <span class="rarity-label rarity-{{ badge['rarity']|lower }}">
+                    {{ badge['rarity'] }}
+                </span>
+                <span class="locked-icon">🔒</span>
+            </div>
+
+            <div class="achievement-emblem">
+                <div class="emblem-ring">
+                    <span>{{ badge['icon'] }}</span>
+                </div>
+            </div>
+
+            <span class="achievement-category">{{ badge['category'] }}</span>
+            <h3>{{ badge['name'] }}</h3>
+            <p class="achievement-description">{{ badge['description'] }}</p>
+
+            <div class="achievement-requirement">
+                <span class="requirement-icon">
+                    {% if badge['category'] == 'POINTS' %}⭐{% else %}♻️{% endif %}
+                </span>
+                <span>{{ badge['requirement'] }}</span>
+            </div>
+
+            <div class="badge-progress-details">
+                <div class="badge-progress-label">
+                    <span>Your progress</span>
+                    <strong>{{ badge['percentage'] }}%</strong>
+                </div>
+
+                <div class="badge-progress-track">
+                    <div class="badge-progress-fill"
+                         style="width: {{ badge['percentage'] }}%;"></div>
+                </div>
+
+                <p class="remaining-text">
+                    {% if badge['category'] == 'POINTS' %}
+                        {{ badge['remaining'] }} more points to unlock
+                    {% else %}
+                        {{ badge['remaining'] }} more bottles to unlock
+                    {% endif %}
+                </p>
+            </div>
+        </article>
+        {% else %}
+        <p class="badge-empty-message">
+            🎉 Amazing! You have unlocked every available badge!
+        </p>
+        {% endfor %}
+    </div>
+</section>
+
+
+<!-- BADGES ALREADY OBTAINED -->
+<section class="badge-group earned-badge-group">
+    <div class="badge-section-heading">
+        <div>
+            <span class="badges-eyebrow">YOUR ACHIEVEMENTS</span>
+            <h2>🏆 Badges Obtained</h2>
+            <p>Look at the achievements you've already unlocked!</p>
+        </div>
+    </div>
+
+    <div class="badge-grid">
+        {% for badge in badges if badge['earned'] %}
+        <article class="achievement-card is-earned badge-{{ badge['color'] }}">
+            <div class="achievement-card-top">
+                <span class="rarity-label rarity-{{ badge['rarity']|lower }}">
+                    {{ badge['rarity'] }}
+                </span>
+                <span class="earned-check">✓</span>
+            </div>
+
+            <div class="achievement-emblem">
+                <div class="emblem-ring">
+                    <span>{{ badge['icon'] }}</span>
+                </div>
+                <span class="emblem-spark spark-one">✦</span>
+                <span class="emblem-spark spark-two">✧</span>
+            </div>
+
+            <span class="achievement-category">{{ badge['category'] }}</span>
+            <h3>{{ badge['name'] }}</h3>
+            <p class="achievement-description">{{ badge['description'] }}</p>
+
+            <div class="achievement-requirement">
+                <span class="requirement-icon">🌟</span>
+                <span>{{ badge['requirement'] }}</span>
+            </div>
+
+            <div class="achievement-status status-earned">
+                ✓ BADGE UNLOCKED
+            </div>
+        </article>
+        {% else %}
+        <p class="badge-empty-message">
+            Your first achievement is waiting! Start recycling to earn a badge.
+        </p>
+        {% endfor %}
+    </div>
+</section>
+
+
+</section>
+
+{% endblock %}

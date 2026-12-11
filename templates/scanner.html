@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}Bottle Scanner | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <span class="tag">ECOQUEST AI</span>
+    <h1>🧴 Bottle Scanner</h1>
+    <p>Scan bottles automatically and earn EcoQuest points!</p>
+</section>
+
+<section class="scanner-card">
+
+    <div class="scanner-stats">
+        <div class="stat-box">
+            <span class="stat-icon">🧴</span>
+            <span class="stat-label">Bottles Detected</span>
+            <strong id="bottleCount">0</strong>
+        </div>
+
+        <div class="stat-box">
+            <span class="stat-icon">⭐</span>
+            <span class="stat-label">Points to Earn</span>
+            <strong id="pointsCount">0</strong>
+        </div>
+    </div>
+
+    <div id="scanIndicator" class="scan-indicator">
+        <span class="scan-dot"></span>
+        <span id="scanStatus">Scanner is off</span>
+    </div>
+
+    <div class="camera-container">
+        <video id="cameraPreview" autoplay playsinline muted></video>
+        <canvas id="captureCanvas" hidden></canvas>
+    </div>
+
+    <p id="scannerMessage" class="scanner-message" aria-live="polite">
+        Click Start Scanning to begin.
+    </p>
+
+    <div class="scanner-actions">
+        <button class="button" id="startCamera" type="button">
+            ▶ Start Scanning
+        </button>
+
+        <button class="button button-danger" id="stopCamera" type="button" disabled>
+            ■ Stop Scanning
+        </button>
+    </div>
+
+    <p class="scanner-note">
+        Each counted bottle earns 10 points. Points are credited when you stop scanning.
+    </p>
+
+</section>
+
+<style>
+.scanner-card {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 25px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.scanner-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 22px 12px;
+    border-radius: 14px;
+    background: #eaf7e9;
+    text-align: center;
+}
+
+.stat-icon {
+    font-size: 30px;
+}
+
+.stat-label {
+    font-size: 15px;
+    color: #436448;
+}
+
+.stat-box strong {
+    font-size: 36px;
+    color: #218838;
+}
+
+.camera-container {
+    width: 100%;
+    margin: 20px auto;
+    overflow: hidden;
+    background: #171717;
+    border-radius: 14px;
+}
+
+#cameraPreview {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 300px;
+    max-height: 650px;
+    object-fit: contain;
+}
+
+.scan-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #eeeeee;
+    color: #555555;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.scan-dot {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #999999;
+}
+
+.scan-indicator.scanning {
+    background: #e5f8e8;
+    color: #218838;
+}
+
+.scan-indicator.scanning .scan-dot {
+    background: #28a745;
+    animation: scanningPulse 1s infinite;
+}
+
+.scan-indicator.detected {
+    background: #d4edda;
+    color: #155724;
+}
+
+.scan-indicator.detected .scan-dot {
+    background: #155724;
+}
+
+.scanner-message {
+    margin: 18px 0;
+    padding: 14px;
+    border-radius: 10px;
+    background: #f5f7f5;
+    text-align: center;
+    font-size: 16px;
+}
+
+.scanner-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.scanner-actions button {
+    min-width: 180px;
+    padding: 14px 22px;
+    cursor: pointer;
+}
+
+.scanner-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.scanner-note {
+    text-align: center;
+    color: #666666;
+    font-size: 14px;
+}
+
+@keyframes scanningPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.6);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+    }
+}
+
+@media (max-width: 600px) {
+    .scanner-card {
+        padding: 14px;
+    }
+
+    .scanner-stats {
+        gap: 10px;
+    }
+
+    .stat-box strong {
+        font-size: 29px;
+    }
+
+    #cameraPreview {
+        min-height: 220px;
+    }
+
+    .scanner-actions button {
+        width: 100%;
+    }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const video = document.getElementById("cameraPreview");
+    const canvas = document.getElementById("captureCanvas");
+
+    const startButton = document.getElementById("startCamera");
+    const stopButton = document.getElementById("stopCamera");
+
+    const bottleCountDisplay = document.getElementById("bottleCount");
+    const pointsCountDisplay = document.getElementById("pointsCount");
+
+    const scanIndicator = document.getElementById("scanIndicator");
+    const scanStatus = document.getElementById("scanStatus");
+    const message = document.getElementById("scannerMessage");
+
+    const POINTS_PER_BOTTLE = 10;
+
+    let cameraStream = null;
+    let model = null;
+    let scanning = false;
+    let scanTimer = null;
+    let bottleCount = 0;
+    let bottleVisible = false;
+    let saving = false;
+
+    startButton.addEventListener("click", startScanning);
+    stopButton.addEventListener("click", stopScanning);
+
+    function updateCounters() {
+        bottleCountDisplay.textContent = bottleCount;
+        pointsCountDisplay.textContent = bottleCount * POINTS_PER_BOTTLE;
+    }
+
+    async function startScanning() {
+        if (scanning || saving) {
+            return;
+        }
+
+        startButton.disabled = true;
+        scanStatus.textContent = "Preparing scanner...";
+        message.textContent = "Loading AI model...";
+
+        try {
+            if (!navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia) {
+                throw new Error("Camera access is unavailable.");
+            }
+
+            if (!model) {
+                model = await cocoSsd.load();
+            }
+
+            message.textContent = "Requesting camera access...";
+
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment" },
+                audio: false
+            });
+
+            video.srcObject = cameraStream;
+            await video.play();
+
+            bottleCount = 0;
+            bottleVisible = false;
+            updateCounters();
+
+            scanning = true;
+            stopButton.disabled = false;
+
+            scanIndicator.className = "scan-indicator scanning";
+            scanStatus.textContent = "Scanning for bottles...";
+            message.textContent = "Show a bottle clearly to the camera.";
+
+            detectBottle();
+
+        } catch (error) {
+            console.error(error);
+
+            stopCameraStream();
+
+            scanning = false;
+            startButton.disabled = false;
+            stopButton.disabled = true;
+
+            scanIndicator.className = "scan-indicator";
+            scanStatus.textContent = "Scanner is off";
+
+            message.textContent =
+                "Could not start scanning. Check your camera permission and internet connection.";
+        }
+    }
+
+    async function detectBottle() {
+        if (!scanning || !cameraStream) {
+            return;
+        }
+
+        try {
+            if (video.readyState >= 2 &&
+                video.videoWidth > 0 &&
+                video.videoHeight > 0) {
+
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+
+                const context = canvas.getContext("2d");
+                context.drawImage(
+                    video,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                const predictions = await model.detect(canvas);
+
+                if (!scanning) {
+                    return;
+                }
+
+                const bottles = predictions.filter(function (prediction) {
+                    return prediction.class === "bottle" &&
+                           prediction.score >= 0.65;
+                });
+
+                if (bottles.length > 0) {
+                    scanIndicator.className = "scan-indicator detected";
+                    scanStatus.textContent = "Bottle detected!";
+
+                    if (!bottleVisible) {
+                        bottleCount += bottles.length;
+                        updateCounters();
+
+                        message.textContent =
+                            bottles.length === 1
+                                ? "Bottle detected! Your points are being calculated."
+                                : bottles.length + " bottles detected! Your points are being calculated.";
+                    } else {
+                        message.textContent =
+                            "Bottle in view. Keep scanning for the next bottle.";
+                    }
+
+                    bottleVisible = true;
+
+                } else {
+                    bottleVisible = false;
+
+                    scanIndicator.className = "scan-indicator scanning";
+                    scanStatus.textContent = "Scanning for bottles...";
+
+                    message.textContent =
+                        "AI scanning is active. Show the next bottle when ready.";
+                }
+            }
+
+        } catch (error) {
+            console.error(error);
+
+            if (scanning) {
+                message.textContent =
+                    "Detection error. Please keep scanning or stop and try again.";
+            }
+        }
+
+        if (scanning) {
+            scanTimer = setTimeout(detectBottle, 500);
+        }
+    }
+
+    function stopCameraStream() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(function (track) {
+                track.stop();
+            });
+
+            cameraStream = null;
+        }
+
+        video.srcObject = null;
+    }
+
+    async function stopScanning() {
+        if (!scanning || saving) {
+            return;
+        }
+
+        scanning = false;
+        saving = true;
+
+        if (scanTimer !== null) {
+            clearTimeout(scanTimer);
+            scanTimer = null;
+        }
+
+        stopCameraStream();
+
+        stopButton.disabled = true;
+        startButton.disabled = true;
+
+        scanIndicator.className = "scan-indicator";
+        scanStatus.textContent = "Saving your points...";
+        message.textContent = "Please wait while your scan is saved.";
+
+        try {
+            if (bottleCount > 0) {
+                const response = await fetch(
+                    "{{ url_for('scan_bottle') }}",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            bottle_count: bottleCount
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Could not save your scan."
+                    );
+                }
+
+                scanStatus.textContent = "Points credited!";
+                message.textContent =
+                    bottleCount + " bottle(s) recorded. " +
+                    data.points_awarded + " points credited to your account.";
+
+            } else {
+                scanStatus.textContent = "Scanner is off";
+                message.textContent =
+                    "No bottles were counted. No points were awarded.";
+            }
+
+        } catch (error) {
+            console.error(error);
+
+            scanStatus.textContent = "Could not save points";
+            message.textContent =
+                error.message + " Please contact your administrator if your scan was not saved.";
+
+        } finally {
+            saving = false;
+            startButton.disabled = false;
+            stopButton.disabled = true;
+        }
+    }
+});
+</script>
+
+{% endblock %}

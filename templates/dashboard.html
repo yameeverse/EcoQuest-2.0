@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}EcoQuest | Your Eco World{% endblock %}
+
+{% block content %}
+
+<div class="eco-dashboard">
+
+    <!-- Floating Leaves -->
+    <div class="floating-leaves" aria-hidden="true">
+        <span>🍃</span>
+        <span>🌿</span>
+        <span>🍃</span>
+        <span>🌱</span>
+        <span>🍃</span>
+        <span>🌿</span>
+    </div>
+
+    <!-- Welcome Banner -->
+    <section class="chibi-world">
+
+        <div class="chibi-sky">
+            <div class="chibi-cloud cloud-one">☁️</div>
+            <div class="chibi-cloud cloud-two">☁️</div>
+            <div class="chibi-sun">☀️</div>
+
+            <div class="chibi-hills hill-back"></div>
+            <div class="chibi-hills hill-front"></div>
+        </div>
+
+        <div class="welcome-message">
+            <span class="welcome-tag">🌱 YOUR ECO ADVENTURE</span>
+
+            <h1>Welcome to Your Eco World!</h1>
+
+            <p>
+                Every little action makes our planet greener.
+                Let's make a difference together!
+            </p>
+        </div>
+
+        <!-- Cute Chibi Character -->
+        <div class="chibi-character">
+
+            <div class="chibi-speech">
+                Let's keep our planet clean!
+                <span>💚</span>
+            </div>
+
+            <div class="chibi-hair">🌿</div>
+
+            <div class="chibi-head">
+                <div class="chibi-blush blush-left"></div>
+                <div class="chibi-blush blush-right"></div>
+
+                <div class="chibi-eyes">
+                    <span>●</span>
+                    <span>●</span>
+                </div>
+
+                <div class="chibi-smile"></div>
+            </div>
+
+            <div class="chibi-body">
+                <span>♻️</span>
+            </div>
+
+            <div class="chibi-arms">
+                <span class="chibi-arm arm-left">🌱</span>
+                <span class="chibi-arm arm-right">💚</span>
+            </div>
+
+            <div class="chibi-feet">
+                <span></span>
+                <span></span>
+            </div>
+
+            <div class="chibi-sparkle sparkle-one">✨</div>
+            <div class="chibi-sparkle sparkle-two">⭐</div>
+
+        </div>
+
+        <div class="world-ground"></div>
+
+    </section>
+
+
+    <!-- Points and Level -->
+    <section class="player-stats">
+
+        <article class="player-stat points-stat">
+
+            <div class="stat-symbol">⭐</div>
+
+            <div class="stat-information">
+                <p>TOTAL POINTS</p>
+
+                <h2>{{ user['points'] }}</h2>
+
+                <span>Keep growing! 🌱</span>
+            </div>
+
+            <div class="stat-decoration">✨</div>
+
+        </article>
+
+        <article class="player-stat level-stat">
+
+            <div class="stat-symbol">{{ level_info.icon }}</div>
+
+            <div class="level-details">
+
+                <p>YOUR CURRENT LEVEL</p>
+
+                <h2>Level {{ level_info.level }} — {{ level_info.title }}</h2>
+
+                {% if level_info.is_max_level %}
+
+                    <div class="level-bar">
+                        <div class="level-progress" style="width: 100%;"></div>
+                    </div>
+
+                    <span>Maximum level reached! You are an Eco Legend! 👑</span>
+
+                {% else %}
+
+                    <div class="level-bar">
+                        <div
+                            class="level-progress"
+                            style="width: {{ level_info.progress }}%;">
+                        </div>
+                    </div>
+
+                    <span>
+                        {{ level_info.points }} total points
+                        · {{ level_info.points_to_next }} points to Level {{ level_info.level + 1 }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+
+
+    <!-- Badges and Leaderboard -->
+    <section class="quick-actions">
+
+        <a
+            href="{{ url_for('badges') }}"
+            class="quick-action badge-action">
+
+            <div class="quick-action-icon">🏅</div>
+
+            <div>
+                <h3>My Badges</h3>
+                <p>See your achievements</p>
+            </div>
+
+            <span class="action-arrow">›</span>
+
+        </a>
+
+
+        <a
+            href="{{ url_for('leaderboard') }}"
+            class="quick-action leaderboard-action">
+
+            <div class="quick-action-icon">🏆</div>
+
+            <div>
+                <h3>Leaderboard</h3>
+                <p>See your ranking</p>
+            </div>
+
+            <span class="action-arrow">›</span>
+
+        </a>
+
+    </section>
+
+
+    <!-- Your Eco World -->
+    <section class="eco-activity-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">YOUR NEXT ADVENTURE</span>
+                <h2>🌎 Explore Your Eco World</h2>
+
+                <p>
+                    Choose an activity and earn your place
+                    among our planet's heroes!
+                </p>
+            </div>
+
+            <div class="heading-decoration">🌼</div>
+        </div>
+
+
+        <!-- Activity Cards -->
+        <div class="eco-features">
+
+            <!-- Bottle Scanner -->
+            <article class="eco-feature scanner-feature">
+
+                <div class="feature-picture bottle-picture">
+                    🧴
+                    <span class="picture-sparkle">✨</span>
+                </div>
+
+                <div class="feature-information">
+
+                    <span class="activity-label">RECYCLING QUEST</span>
+
+                    <h2>Bottle Scanner</h2>
+
+                    <p>
+                        Scan plastic bottles using your camera
+                        and begin your recycling adventure!
+                    </p>
+
+                    <a
+                        class="feature-button green-button"
+                        href="{{ url_for('scanner') }}">
+
+                        <span>📸</span>
+                        Scan Now
+                        <span class="button-arrow">→</span>
+
+                    </a>
+
+                </div>
+
+                <div class="feature-decoration">🍃</div>
+
+            </article>
+
+
+            <!-- Eco Quiz -->
+            <article class="eco-feature quiz-feature">
+
+                <div class="feature-picture quiz-picture">
+                    🧠
+                    <span class="picture-sparkle">⭐</span>
+                </div>
+
+                <div class="feature-information">
+
+                    <span class="activity-label">KNOWLEDGE QUEST</span>
+
+                    <h2>Eco Quiz</h2>
+
+                    <p>
+                        Answer fun environmental questions
+                        and become a planet-saving expert!
+                    </p>
+
+                    <a
+                        class="feature-button blue-button"
+                        href="{{ url_for('quiz') }}">
+
+                        <span>🎮</span>
+                        Play Quiz
+                        <span class="button-arrow">→</span>
+
+                    </a>
+
+                </div>
+
+                <div class="feature-decoration">🌼</div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- Motivational Footer -->
+    <section class="eco-motivation">
+
+        <div class="motivation-icon">🌳</div>
+
+        <div>
+            <h3>Small Actions, Big Changes!</h3>
+
+            <p>
+                Every bottle recycled is one more step
+                toward a cleaner, greener world.
+            </p>
+        </div>
+
+        <div class="motivation-heart">💚</div>
+
+    </section>
+
+</div>
+
+{% endblock %}

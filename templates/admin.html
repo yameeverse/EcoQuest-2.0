@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <span class="tag">ADMINISTRATION</span>
+    <h1>🛠️ EcoQuest Admin Panel</h1>
+    <p>Review submissions and manage campus collection records.</p>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <h2>Pending Collections</h2>
+        <p>Approve valid collections or reject submissions that need correction.</p>
+    </div>
+
+```
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Student ID</th>
+                <th>Bottles</th>
+                <th>Location</th>
+                <th>Notes</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in pending %}
+            <tr>
+                <td>{{ item['name'] }}</td>
+                <td>{{ item['student_id'] }}</td>
+                <td>{{ item['bottle_count'] }}</td>
+                <td>{{ item['location'] }}</td>
+                <td>{{ item['notes'] or '—' }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <form method="POST"
+                              action="{{ url_for('review_collection', collection_id=item['id']) }}">
+                            <input type="hidden" name="action" value="approve">
+                            <button class="small-button approve-button" type="submit">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('review_collection', collection_id=item['id']) }}">
+                            <input type="hidden" name="action" value="reject">
+                            <button class="small-button reject-button" type="submit">
+                                Reject
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">There are no pending submissions.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+```
+
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <h2>Registered Students</h2>
+    </div>
+
+```
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Bottles</th>
+                <th>Points</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student['student_id'] }}</td>
+                <td>{{ student['name'] }}</td>
+                <td>{{ student['email'] }}</td>
+                <td>{{ student['bottles'] }}</td>
+                <td>{{ student['points'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No students are registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+```
+
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <h2>Recent Submissions</h2>
+    </div>
+
+```
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Bottles</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in recent %}
+            <tr>
+                <td>{{ item['name'] }}</td>
+                <td>{{ item['bottle_count'] }}</td>
+                <td>{{ item['location'] }}</td>
+                <td>{{ item['status'] }}</td>
+                <td>{{ item['created_at'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No submissions have been recorded.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+```
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Log Bottles | EcoQuest{% endblock %}
+
+{% block content %}
+
+<section class="form-section">
+    <div class="form-card wide-card">
+        <div class="form-icon">♻️</div>
+
+    <h1>Log Your Bottle Collection</h1>
+    <p class="muted">
+        Submit your collection for administrator review.
+    </p>
+
+    <div class="points-preview">
+        <span>⭐</span>
+        <div>
+            <strong>{{ points_per_bottle }} points per bottle</strong>
+            <p>Points are awarded after approval.</p>
+        </div>
+    </div>
+
+    <form method="POST" id="collectionForm">
+        <label for="bottle_count">Number of Bottles</label>
+        <input id="bottle_count" name="bottle_count" type="number"
+               min="1" max="500" value="1" required>
+
+        <div class="preview-box">
+            Estimated points:
+            <strong id="pointsPreview">{{ points_per_bottle }}</strong>
+        </div>
+
+        <label for="location">Collection Location</label>
+        <input id="location" name="location" type="text"
+               placeholder="Example: Campus canteen" required>
+
+        <label for="notes">Additional Notes (Optional)</label>
+        <textarea id="notes" name="notes" rows="4"
+                  placeholder="Describe your collection..."></textarea>
+
+        <button class="button full-button" type="submit">
+            Submit Collection →
+        </button>
+    </form>
+</div>
+
+</section>
+
+{% endblock %}

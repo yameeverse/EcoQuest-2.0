@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}EcoQuest{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+
+
+<header class="site-header">
+    <nav class="navbar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-icon">🌱</span>
+            EcoQuest
+        </a>
+
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Toggle navigation"
+        >
+            ☰
+        </button>
+
+        <div class="nav-links" id="navLinks">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+
+            {% if current_user %}
+                {% if current_user['role'] == 'admin' %}
+                    <a href="{{ url_for('admin') }}">Admin Panel</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('scanner') }}">Bottle Scanner</a>
+                    <a href="{{ url_for('badges') }}">Badges</a>
+                    <a href="{{ url_for('quiz') }}">Eco Quiz</a>
+                {% endif %}
+
+                <a class="nav-button" href="{{ url_for('logout') }}">
+                    Log Out
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Log In</a>
+                <a class="nav-button" href="{{ url_for('register') }}">
+                    Register
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-list">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+<footer class="site-footer">
+    <p>🌎 EcoQuest — Small actions, greener campus.</p>
+</footer>
+
+
+</body>
+</html>

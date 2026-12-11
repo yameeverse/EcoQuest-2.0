@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}EcoQuest | Greener Campus{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="tag">🌿 YOUR CAMPUS, YOUR IMPACT</span>
+
+        <h1>
+            Turn Plastic Waste Into
+            <span class="highlight">Positive Change.</span>
+        </h1>
+
+        <p>
+            Make recycling rewarding with EcoQuest! Collect plastic bottles,
+            earn points, unlock badges, and compete with fellow students
+            to create a cleaner and greener campus.
+        </p>
+
+        <div class="hero-buttons">
+            {% if current_user %}
+                {% if current_user['role'] == 'admin' %}
+                    <a class="button" href="{{ url_for('admin') }}">
+                        Open Admin Panel →
+                    </a>
+                {% else %}
+                    <a class="button" href="{{ url_for('dashboard') }}">
+                        My Dashboard →
+                    </a>
+                    <a class="button button-light" href="{{ url_for('scanner') }}">
+                        🧴 Scan Bottles
+                    </a>
+                {% endif %}
+            {% else %}
+                <a class="button" href="{{ url_for('register') }}">
+                    Start Your EcoQuest →
+                </a>
+                <a class="button button-light" href="{{ url_for('leaderboard') }}">
+                    🏆 View Leaderboard
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="hero-note">
+            ♻️ Small actions. Real impact. A greener future.
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <div class="earth">🌎</div>
+
+        <div class="floating-card">
+            <span>♻️</span>
+            <div>
+                <strong>Recycle Today</strong>
+                <small>Make every bottle count</small>
+            </div>
+        </div>
+
+        <div class="floating-card second-card">
+            <span>🌱</span>
+            <div>
+                <strong>Grow a Greener Future</strong>
+                <small>One student at a time</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section community-section">
+    <div class="section-heading">
+        <span class="tag">OUR COMMUNITY</span>
+        <h2>Every Bottle Makes a Difference</h2>
+        <p>
+            Every action brings us closer to a cleaner campus.
+            See what our EcoQuest community has achieved.
+        </p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👩‍🎓</div>
+            <h3>{{ total_students }}</h3>
+            <p>Registered Students</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">♻️</div>
+            <h3>{{ total_bottles }}</h3>
+            <p>Bottles Collected</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <h3>{{ total_points }}</h3>
+            <p>Points Earned</p>
+        </div>
+    </div>
+</section>
+
+<section class="section feature-section">
+    <div class="section-heading">
+        <span class="tag">HOW IT WORKS</span>
+        <h2>Your Journey to a Greener Campus</h2>
+        <p>
+            Start with a simple action and turn it into a rewarding habit.
+        </p>
+    </div>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <div class="feature-icon">🧴</div>
+            <h3>01. Collect</h3>
+            <p>
+                Gather eligible plastic bottles and help reduce waste
+                around your campus.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">📷</div>
+            <h3>02. Scan or Submit</h3>
+            <p>
+                Use the bottle scanner or submit a collection
+                for administrator review.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>03. Earn Rewards</h3>
+            <p>
+                Earn points through scanning, unlock badges,
+                and climb the leaderboard.
+            </p>
+        </article>
+    </div>
+</section>
+
+<section class="scanner-promo">
+    <div class="scanner-promo-icon">🧴</div>
+
+    <div class="scanner-promo-content">
+        <span class="tag">ECOQUEST AI</span>
+        <h2>Meet Your Bottle Scanner</h2>
+        <p>
+            Use your camera to detect bottle-like objects,
+            keep track of your scan count, and see your potential points.
+        </p>
+    </div>
+
+    {% if current_user and current_user['role'] != 'admin' %}
+        <a class="button" href="{{ url_for('scanner') }}">
+            Open Scanner →
+        </a>
+    {% elif not current_user %}
+        <a class="button" href="{{ url_for('login') }}">
+            Log In to Scan →
+        </a>
+    {% endif %}
+</section>
+
+<section class="cta">
+    <span class="tag">MAKE EVERY ACTION COUNT</span>
+
+    <h2>Ready to Make a Difference?</h2>
+
+    <p>
+        Join your campus community and take the next step
+        toward a cleaner, greener future.
+    </p>
+
+    {% if current_user %}
+        {% if current_user['role'] == 'admin' %}
+            <a class="button" href="{{ url_for('admin') }}">
+                Open Admin Panel →
+            </a>
+        {% else %}
+            <a class="button" href="{{ url_for('dashboard') }}">
+                Continue Your EcoQuest →
+            </a>
+        {% endif %}
+    {% else %}
+        <a class="button" href="{{ url_for('register') }}">
+            Join EcoQuest Today →
+        </a>
+    {% endif %}
+</section>
+
+{% endblock %}
